@@ -1,14 +1,14 @@
-# MemoryHub
+# MemoryHub contributor instructions
 
-Centralized memory service for teams: pools raw Markdown from per-user agents, embeds them, and runs a synthesizer for per-user and cross-user summaries.
+MemoryHub is a shared memory service for teams. It collects raw Markdown from per-user agents, embeds it, and synthesizes per-user and cross-user summaries.
 
-Design lives in `docs/` — start with `docs/memoryhub-design.md`.
+Start with [`docs/memoryhub-design.md`](docs/memoryhub-design.md) for the service design.
 
 ## Layout
 
-Cargo workspace; the `memoryhub` crate lives in `memoryhub/`. Sibling top-level folders: `docker/` (build & deployment assets) and `plugins/` (plugins for Claude Code, OpenClaw, Codex, etc.).
+The Cargo workspace contains the `memoryhub` service and the `memoryhub-mcp` server. See [`docs/mcp-server-design.md`](docs/mcp-server-design.md) for the MCP server design. Build and deployment assets live in `docker/`, and client integrations live in `plugins/`.
 
-Single Rust binary on the `acktor` actor framework (Tokio). `MemoryHub` (`memoryhub/src/supervisor.rs`) supervises three children:
+The `memoryhub` service uses the `acktor` actor framework on Tokio. `MemoryHub` (`memoryhub/src/supervisor.rs`) supervises the HTTP server, memory manager, and LLM service.
 
 - `memoryhub/src/http/` — Axum REST, forwards to `MemoryManager`. Routes under `/v1/*`.
 - `memoryhub/src/memory/` — `Storage`, `Indexer` (SQLite + sqlite-vec + FTS5), `Synthesizer`, plus per-request `FileOp` / `SearchOp`.
@@ -27,8 +27,9 @@ Single Rust binary on the `acktor` actor framework (Tokio). `MemoryHub` (`memory
 
 ## Commands
 
-```
-cargo fmt    # required after editing any .rs file
-cargo clippy
-cargo test   # tests
+Run `cargo fmt` after editing any Rust file. Run the lint and test commands from the workspace root.
+
+```sh
+cargo clippy -- -D warnings
+cargo test
 ```
